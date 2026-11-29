@@ -3,6 +3,8 @@ from unittest.mock import patch
 from pathlib import Path
 import sys
 
+from src.utils.importer import parse_args_experiment
+
 PROJECT_ROOT = Path(__file__).resolve().parent.parent.parent
 if str(PROJECT_ROOT) not in sys.path:
     sys.path.insert(0, str(PROJECT_ROOT))
@@ -13,11 +15,13 @@ from statistics import mean, stdev
 from lora_parameters import find_best_lora_config
 
 def main():
+    args, parser = importer.parse_args_experiment()
+
     lora = importer._import_lora()
 
     seeds = [42, 43, 44]
     noise_levels = ["Worst", "Med", "Best"]
-    sample_size = "0000"
+    #sample_size = "0000"
     noisy_test_acc=[]
     clean_test_acc= []
     noisy_val_acc =[]
@@ -55,9 +59,9 @@ def main():
                         "--rank", str(best_config["rank"]),
                         "--lora-alpha", str(best_config["alpha"]),
                         "--lora-dropout", str(best_config["dropout"]),
-                        "--train-data-path", "../../data/samples4" + sample_size + "train" + noise + ".csv",
-                        "--val-data-path", "../../data/samples1" + sample_size + "val" + noise + ".csv",
-                        "--test-data-path", "../../data/samplesTest.csv"
+                        "--train-data-path", args.train_data_path, #"../../data/samples4" + sample_size + "train" + noise + ".csv",
+                        "--val-data-path", args.val_data_path, #"../../data/samples1" + sample_size + "val" + noise + ".csv",
+                        "--test-data-path", args.test_data_path #"../../data/samplesTest.csv"
                        ]
             with patch.object(sys, "argv", cli_args):
                 print(
@@ -70,9 +74,9 @@ def main():
                         "--rank", str(best_config["rank"]),
                         "--lora-alpha", str(best_config["alpha"]),
                         "--lora-dropout", str(best_config["dropout"]),
-                        "--train-data-path", "../../data/samples4" + sample_size + "train" + noise + ".csv",
-                        "--val-data-path", "../../data/samples1" + sample_size + "val" + noise+ ".csv",
-                        "--test-data-path", "../../data/samplesTest.csv",
+                        "--train-data-path", args.train_data_path, #"../../data/samples4" + sample_size + "train" + noise + ".csv",
+                        "--val-data-path", args.val_data_path, #"../../data/samples1" + sample_size + "val" + noise+ ".csv",
+                        "--test-data-path", args.test_data_path, #"../../data/samplesTest.csv",
                         "--target-label-col", "clean_label"
                         ]
             with patch.object(sys, "argv", cli_args):
