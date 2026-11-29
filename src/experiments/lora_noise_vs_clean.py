@@ -26,7 +26,7 @@ def main():
     best_config = find_best_lora_config(lora)
     print("Best lora config is: ", best_config)
 
-    path = Path("results/base_table.csv")
+    path = Path("results/lora_noise_vs_clean.csv")
     path.parent.mkdir(parents=True, exist_ok=True)
 
     with open(path, mode="w", newline="", encoding="utf-8") as f:
@@ -114,7 +114,7 @@ def main():
                               mean_clean_minus_noisy_val, standdev_c_minus_n_val
                               ])
 
-    print(f"Results successfully saved to CSV: base_table.csv")
+    print(f"Results successfully saved to CSV: lora_noise_vs_clean.csv")
 
 
 if __name__ == "__main__":
