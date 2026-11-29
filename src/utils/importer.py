@@ -5,10 +5,7 @@ from pathlib import Path
 PROJECT_ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(PROJECT_ROOT))
 
-
-# --------------------------------------------------------------------------- #
 # Import shared functions from NOISE-bert script
-# --------------------------------------------------------------------------- #
 
 def _import_bert():
     spec = importlib.util.spec_from_file_location(
@@ -18,9 +15,7 @@ def _import_bert():
     spec.loader.exec_module(mod)
     return mod
 
-# --------------------------------------------------------------------------- #
 # Import shared functions from NOISE-lora script
-# --------------------------------------------------------------------------- #
 
 def _import_lora():
     spec = importlib.util.spec_from_file_location(

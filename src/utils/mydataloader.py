@@ -9,19 +9,7 @@ import csv
 logger = logging.getLogger(__name__)
 
 class NoiseDataset(Dataset):
-    """
-    噪声标签数据集
-    """
     def __init__(self, file_path, tokenizer_path, max_length=256):
-        """
-        初始化数据集
-        Args:
-            file_path: CSV文件路径
-            tokenizer_path: tokenizer路径或名称
-            max_length: 最大序列长度
-        """
-        # 读取数据
-        #self.df = pd.read_csv(file_path)
 
         with open(file_path, "r", encoding="utf-8") as f:
             # Read the first 2KB to sample the file structure
@@ -55,16 +43,12 @@ class NoiseDataset(Dataset):
         self.noisy_labels = self.df['label'].values
         self.clean_labels = self.df['gt'].values
 
-        
-        # 初始化tokenizer
         self.tokenizer = AutoTokenizer.from_pretrained(tokenizer_path)
         self.max_length = max_length
-        
-        # 计算数据集统计信息
+
         self.num_classes = len(np.unique(self.clean_labels))
         self.noise_rate = (self.noisy_labels != self.clean_labels).mean()
-        
-        # 记录统计信息
+
         logger.info(f"Dataset loaded from {file_path}")
         logger.info(f"Total samples: {len(self.df)}")
         logger.info(f"Number of classes: {self.num_classes}")
@@ -79,7 +63,7 @@ class NoiseDataset(Dataset):
         clean_label = self.clean_labels[idx]
         #group = self.groups[idx]
 
-        # tokenize文本
+        # tokenize
         encoding = self.tokenizer(
             text,
             max_length=self.max_length,
@@ -99,18 +83,7 @@ class NoiseDataset(Dataset):
         }
 
 def create_dataloader(file_path, tokenizer_path, batch_size, max_length=256, shuffle=True):
-    """
-    创建数据加载器
-    Args:
-        file_path: CSV文件路径
-        tokenizer_path: tokenizer路径或名称
-        batch_size: 批次大小
-        max_length: 最大序列长度
-        shuffle: 是否打乱数据
-    Returns:
-        dataloader: DataLoader实例
-        dataset: Dataset实例
-    """
+
     dataset = NoiseDataset(file_path, tokenizer_path, max_length)
     
     dataloader = DataLoader(
