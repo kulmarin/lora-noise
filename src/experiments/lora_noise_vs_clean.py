@@ -59,8 +59,8 @@ def main():
                         "--rank", str(best_config["rank"]),
                         "--lora-alpha", str(best_config["alpha"]),
                         "--lora-dropout", str(best_config["dropout"]),
-                        "--train-data-path", args.train_data_path, #"../../data/samples4" + sample_size + "train" + noise + ".csv",
-                        "--val-data-path", args.val_data_path, #"../../data/samples1" + sample_size + "val" + noise + ".csv",
+                        "--train-data-path", args.train_data_prefix+noise+ ".csv", #"../../data/samples4" + sample_size + "train" + noise + ".csv",
+                        "--val-data-path", args.val_data_prefix+noise+ ".csv", #"../../data/samples1" + sample_size + "val" + noise + ".csv",
                         "--test-data-path", args.test_data_path #"../../data/samplesTest.csv"
                        ]
             with patch.object(sys, "argv", cli_args):
@@ -74,8 +74,8 @@ def main():
                         "--rank", str(best_config["rank"]),
                         "--lora-alpha", str(best_config["alpha"]),
                         "--lora-dropout", str(best_config["dropout"]),
-                        "--train-data-path", args.train_data_path, #"../../data/samples4" + sample_size + "train" + noise + ".csv",
-                        "--val-data-path", args.val_data_path, #"../../data/samples1" + sample_size + "val" + noise+ ".csv",
+                        "--train-data-path", args.train_data_prefix+noise+ ".csv", #"../../data/samples4" + sample_size + "train" + noise + ".csv",
+                        "--val-data-path", args.val_data_prefix+noise+ ".csv", #"../../data/samples1" + sample_size + "val" + noise+ ".csv",
                         "--test-data-path", args.test_data_path, #"../../data/samplesTest.csv",
                         "--target-label-col", "clean_label"
                         ]

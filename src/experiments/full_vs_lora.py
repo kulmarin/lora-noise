@@ -57,8 +57,8 @@ def main():
                         "--rank", str(best_config["rank"]),
                         "--lora-alpha", str(best_config["alpha"]),
                         "--lora-dropout", str(best_config["dropout"]),
-                        "--train-data-path", args.train_data_path,
-                        "--val-data-path", args.val_data_path,
+                        "--train-data-path", args.train_data_prefix+noise+ ".csv",
+                        "--val-data-path", args.val_data_prefix+noise+ ".csv",
                         "--test-data-path", args.test_data_path
 
                         #"--train-data-path", "../../data/samples4" + sample_size + "train" + noise + ".csv",
@@ -74,8 +74,8 @@ def main():
 
             cli_args = ["NOISE-bert.py",
                         "--seed", str(seed),
-                        "--train-data-path", args.train_data_path,
-                        "--val-data-path", args.val_data_path,
+                        "--train-data-path", args.train_data_prefix+noise+ ".csv",
+                        "--val-data-path", args.val_data_prefix+noise+ ".csv",
                         "--test-data-path", args.test_data_path
 
                         #"--train-data-path", "../../data/samples4" + sample_size + "train" + noise + ".csv",

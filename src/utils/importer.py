@@ -34,9 +34,9 @@ def parse_args_experiment():# -> argparse.Namespace:#, argparse.ArgumentParser:
     )
 
     # Data Paths
-    parser.add_argument("--train-data-path", type=str, default="../../data/samples40000trainMed.csv",
+    parser.add_argument("--train-data-prefix", type=str, default="../../data/samples40000train",
                         help="Path to train CSV.")
-    parser.add_argument("--val-data-path", type=str, default="../../data/samples10000valMed.csv", help="Path to val CSV.")
+    parser.add_argument("--val-data-prefix", type=str, default="../../data/samples10000val", help="Path to val CSV.")
     parser.add_argument("--test-data-path", type=str, default="../../data/samplesTest.csv", help="Path to test CSV.")
 
     args = parser.parse_args()
