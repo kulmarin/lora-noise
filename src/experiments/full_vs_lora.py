@@ -27,7 +27,10 @@ def main():
     #noisy_val_acc =[]
    # clean_val_acc = []
 
-    best_config = find_best_lora_config(lora)
+    best_config = find_best_lora_config(lora,  args.train_data_prefix+"Med.csv",
+                                        args.val_data_prefix+"Med.csv",
+                                        args.test_data_path)
+
     print("Best lora config is: ", best_config)
 
     path = Path("results/full_vs_lora_table.csv")

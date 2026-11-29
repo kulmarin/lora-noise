@@ -1,7 +1,5 @@
 
 from unittest.mock import patch
-import csv
-from statistics import mean, stdev
 import sys
 from pathlib import Path
 
@@ -9,10 +7,7 @@ PROJECT_ROOT = Path(__file__).resolve().parent.parent.parent
 if str(PROJECT_ROOT) not in sys.path:
     sys.path.insert(0, str(PROJECT_ROOT))
 
-from src.utils import importer
-
-
-def find_best_lora_config(lora) -> dict[str, int | float]:
+def find_best_lora_config(lora, train_path, val_path, test_path ) -> dict[str, int | float]:
     rank_configs = [
         {"rank": 2, "alpha": 4},
         {"rank": 4, "alpha": 8},
@@ -34,6 +29,9 @@ def find_best_lora_config(lora) -> dict[str, int | float]:
                         "--rank", str(rank),
                         "--lora-alpha", str(alpha),
                         "--lora-dropout", str(dropout),
+                        "--train-data-path", train_path  ,
+                        "--val-data-path", val_path,
+                        "--test-data-path", test_path
                         ]
             with patch.object(sys, "argv", cli_args):
                 print(
