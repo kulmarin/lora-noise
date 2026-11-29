@@ -1,72 +1,116 @@
-# Annotation Entropy Predicts Per-Example Learning Dynamics in LoRA Fine-Tuning
+# LoRA Noise Project
 
-## Repository layout
+This project investigates the performance and robustness 
+of **LoRA (Low-Rank Adaptation)** and **Full Fine-Tuning** 
+in the presence of **noisy labels**. 
 
+## Table of Contents
+- [Overview](#overview)
+- [Project Structure](#project-structure)
+- [Installation](#installation)
+- [Data](#data)
+- [Usage](#usage)
+    - [Single Training Runs](#single-training-runs)
+    - [Running Experiments](#running-experiments)
+- [Key Components](#key-components)
+
+## Overview
+The goal of this study project is to evaluate whether LoRA provides better 
+generalization or noise resistance than traditional full parameter fine-tuning 
+when the training data contains incorrect labels (label noise). The project 
+includes tools for:
+- Creating noisy versions of datasets.
+- Fine-tuning models with LoRA or Full Tuning.
+- Benchmarking performance across different noise levels and seeds.
+- Automated hyperparameter search for LoRA configurations.
+
+## Project Structure
+```text
+lora-noise/
+├── data/               # Project-level data storage
+├── src/                # Source code
+│   ├── NOISE/          # Core training scripts
+│   │   ├── NOISE_lora.py   # LoRA training and evaluation
+│   │   └── NOISE_bert.py   # Full BERT fine-tuning
+│   ├── experiments/    # Experiment orchestration
+│   │   ├── full_vs_lora.py        # Compares Full Tuning vs LoRA
+│   │   ├── lora_noise_vs_clean.py  # Compares training on Noisy vs Clean labels
+│   │   ├── lora_parameters.py      # LoRA hyperparameter search
+│   │   └── results/               # CSV outputs of experiments
+│   ├── models/         # Model architectures and wrappers
+│   │   └── lora_wrapper.py        # Custom LoRA integration
+│   ├── utils/          # Utility functions
+│   │   ├── mydataloader.py        # Custom Dataset and DataLoader
+│   │   ├── importer.py            # Dynamic script importing
+│   │   └── seed.py                # Reproducibility utilities
+│   └── data/           # Data generation scripts
+│       └── noisy_datasets_creator.py
+├── requirements.txt    # Python dependencies
+└── README.md           # Project documentation
 ```
-src/                              # importable library
-  data/
-    chaosnli.py                   # ChaosNLI loader + entropy annotation
-    annotation_entropy.py         # Eq. 1 (Shannon H over annotator counts)
-  analysis/                       # correlation, cartography, visualization
-  training/                       # tracking utilities
-  models/                         # LoRA/FT model construction
 
-scripts/                          # numbered pipeline; see mapping below
-configs/experiment.yaml           # canonical hyperparameters (reference)
-```
-
-Running the pipeline writes tracker JSONs to `results/tracking/` and plots to `figures/`; those are regenerable outputs and are not checked in.
-
-## Environment
-
+## Installation
+Ensure you have Python 3.11+ installed. Install dependencies using:
 ```bash
-# Python 3.10 tested
-python -m venv .venv && source .venv/bin/activate
-pip install --upgrade pip
 pip install -r requirements.txt
-pip install -e .                  # exposes the `src` package
 ```
 
 ## Data
+The project uses CSV files for training and evaluation. The expected columns are:
+- `text`: The input text.
+- `label`: The (potentially noisy) label.
+- `gt`: The ground truth (clean) label.
 
-SNLI and MNLI pull automatically through `datasets`. **ChaosNLI** must be downloaded manually:
+You can generate noisy datasets using `src/data/noisy_datasets_creator.py`.
 
-1. Download `chaosNLI_v1.0.zip` from `https://github.com/easonnie/ChaosNLI` (releases page).
-2. Unpack into `data/chaosnli/`, leaving the three JSONL files (`chaosNLI_snli.jsonl`, `chaosNLI_mnli_m.jsonl`, `chaosNLI_alphanli.jsonl`) at the top level.
-3. Confirm with `python scripts/01_compute_entropy.py --data-dir data/chaosnli/`.
+## Usage
 
-The loader at `src/data/chaosnli.py` also attempts auto-download, but that GitHub layout has changed over time; if auto-download fails, the manual path above is reliable.
+### Single Training Runs
+You can run individual training sessions using the scripts in `src/NOISE/`.
 
-## Reproduction (paper table / figure -> script)
+**LoRA Training:**
+```bash
+python src/NOISE/NOISE_lora.py
+python src/NOISE/NOISE_lora.py --train-data-path path/to/train.csv --val-data-path path/to/val.csv --test-data-path path/to/test.csv --rank 8 --lora-alpha 16
+```
 
-| Paper | Command |
-|---|---|
-| Figure 1 (hero), Figure 2 (trajectories) | `python scripts/06_generate_figures.py` |
-| Figure 3 (entropy distribution) | `python scripts/01_prepare_data.py --compute-entropy-only` |
-| Table 1 (Spearman rho across 6 models x 2 datasets) | `python scripts/08_expanded_experiments.py` then `python scripts/09_aggregate_expanded.py` |
-| Table 2 (un-learning in late training) | `python scripts/09_aggregate_expanded.py --unlearning` |
-| Table 3 (rank sweep) | `python scripts/03_rank_sweep.py` + `python scripts/11_bert_rank_sweep.py` |
-| Appendix D (noise injection robustness) | `python scripts/10_robustness_experiments.py --noise` then `python scripts/19_noise_aggregate.py` |
-| Appendix F (IA3 baseline) | `python scripts/15_adapter_baseline.py` |
-| Appendix G (decoder-only Qwen) | `python scripts/16_decoder_experiments.py` then `python scripts/16b_decoder_analysis.py` |
-| Appendix H (cartography scatter) | `python scripts/10_robustness_experiments.py --cartography` |
-| Appendix J (gradient cosine) | `python scripts/17_gradient_cosine.py` |
-| Appendix K (calibration / ECE) | `python scripts/18_calibration_analysis.py` |
+**Full BERT Tuning:**
+```bash
+python src/NOISE/NOISE_bert.py
+python src/NOISE/NOISE_bert.py --train-data-path path/to/train.csv --val-data-path path/to/val.csv --test-data-path path/to/test.csv
+```
 
-## Configuration at a glance
+### Running Experiments
+The scripts in `src/experiments/` automate multiple runs across different seeds and noise levels.
 
-Canonical values (paper Section 3.3):
+**Compare Full vs LoRA:**
+```bash
+python src/experiments/full_vs_lora.py
+#to run with small files
+python src/experiments/full_vs_lora.py  --train-data-prefix ../../data/samples400train --val-data-prefix ../../data/samples100val --test-data-path ../../data/samplesTest76.csv
+```
 
-- **Models:** `roberta-base`, `bert-base-uncased`, `distilbert-base-uncased`, `microsoft/deberta-v3-base`, `Qwen/Qwen2.5-1.5B`, `Qwen/Qwen2.5-3B`
-- **LoRA:** rank `r in {4, 16}` (main), `{1, 2, 4, 8, 16, 32}` in rank sweep; `alpha = 2r`; dropout 0.05
-- **Target modules:** encoders `{query, value}`, decoders `{q_proj, k_proj, v_proj, o_proj}`
-- **Training:** AdamW, lr 2e-5, batch 32, 5 epochs, 6% warmup, cosine decay to 10% of peak, grad-clip 1.0
-- **Tracking:** per-example CE (against majority-vote gold labels) every 100 steps + end-of-epoch + step 0 => `T ~= 39` checkpoints; AULC is their mean (Eq. 2)
-- **Entropy thresholds (nats):** `[0.4, 0.7]` -> clean / ambiguous / contested
-- **Seeds:** `{42, 123, 456}`
+**Evaluate Noise Impact on LoRA:**
+```bash
+python src/experiments/lora_noise_vs_clean.py
+#to run with small files
+python src/experiments/lora_noise_vs_clean.py --train-data-prefix ../../data/samples400train --val-data-prefix ../../data/samples100val --test-data-path ../../data/samplesTest76.csv
+```
+*Note: These scripts use `src/utils/importer.py` to dynamically load the core training logic.*
 
-`configs/experiment.yaml` is kept as a readable reference; actual hyperparameters live at the top of the `scripts/NN_*.py` files so that runs are self-contained.
+## Key Components
 
-## License
+### `NOISE_lora.py`
+The main entry point for LoRA experiments. It handles:
+- LoRA-wrapped model creation using the `peft` library.
+- Training loops with evaluation and caching.
+- Argument parsing for hyperparameters (`rank`, `alpha`, `dropout`).
 
-Code is released under the MIT License (see `LICENSE`). ChaosNLI, SNLI, and MNLI retain their own upstream licenses; please cite those papers if you use the data.
+### `mydataloader.py`
+A data loader that uses `csv.Sniffer` to automatically detect delimiters and `pandas` for efficient CSV parsing. It provides a `NoiseDataset` that yields `input_ids`, `attention_mask`, `noisy_label`, and `clean_label`.
+
+### `lora_wrapper.py`
+Contains helper classes and functions to wrap base Transformers models with LoRA layers, specifically targeting `Query` and `Value` projections in the attention mechanism.
+
+### `experiment_cache`
+Experiments automatically cache results in `src/experiments/experiment_cache` to avoid redundant computations when re-running benchmarks.
