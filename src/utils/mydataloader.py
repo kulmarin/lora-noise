@@ -30,14 +30,17 @@ class NoiseDataset(Dataset):
 
         print(f"[{file_path}] Detected delimiter: {repr(delimiter)}")
 
-
-        self.df = pd.read_csv(
-            file_path,
-            sep=delimiter,  # Explicitly match your file's space delimiter
+        try:
+            self.df = pd.read_csv(file_path,  sep=delimiter,  # Explicitly match your file's space delimiter
             quotechar='"',  # Protect spaces inside quotes
            # header=None,
-            engine="python"  # Use Python engine for robust whitespace/quote parsing
-        )
+            engine="python")  # Use Python engine for robust whitespace/quote parsing)
+        except FileNotFoundError:
+            raise FileNotFoundError(f"Dataset file not found: {file_path}")
+        except pd.errors.EmptyDataError:
+            raise ValueError(f"Dataset file is empty: {file_path}")
+        except pd.errors.ParserError as e:
+            raise ValueError(f"Could not parse CSV file: {e}")
         
         self.texts = self.df['text'].values
         self.noisy_labels = self.df['label'].values

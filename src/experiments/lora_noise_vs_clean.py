@@ -20,11 +20,6 @@ def main():
 
     seeds = [42, 43, 44]
     noise_levels = ["Worst", "Med", "Best"]
-    #sample_size = "0000"
-    noisy_test_acc=[]
-    clean_test_acc= []
-    noisy_val_acc =[]
-    clean_val_acc = []
 
     best_config = find_best_lora_config(lora,
                                         args.train_data_prefix+"Med.csv",
@@ -55,6 +50,12 @@ def main():
         ])
 
     for noise in noise_levels:
+
+        noisy_test_acc = []
+        clean_test_acc = []
+        noisy_val_acc = []
+        clean_val_acc = []
+
         for seed in seeds:
             cli_args = ["NOISE-lora.py",
                        "--seed", str(seed),
@@ -110,6 +111,8 @@ def main():
         clean_minus_noisy_val = [a - b for a, b in zip(clean_val_acc, noisy_val_acc)]
         mean_clean_minus_noisy_val = mean(clean_minus_noisy_val)
         standdev_c_minus_n_val = stdev(clean_minus_noisy_val)
+
+
 
 
         with open(path, mode="a", newline="", encoding="utf-8") as f:

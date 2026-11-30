@@ -21,9 +21,7 @@ def main():
     noise_levels = ["Worst", "Med", "Best"]
     sample_size = "0000"
 
-    lora_test_acc=[]
-    bert_test_acc= []
-    bert_minus_lora=[]
+
     #noisy_val_acc =[]
    # clean_val_acc = []
 
@@ -54,6 +52,10 @@ def main():
         ])
 
     for noise in noise_levels:
+        lora_test_acc = []
+        bert_test_acc = []
+        bert_minus_lora = []
+
         for seed in seeds:
             cli_args = ["NOISE-lora.py",
                        "--seed", str(seed),
