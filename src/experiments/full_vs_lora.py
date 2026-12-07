@@ -19,11 +19,6 @@ def main():
 
     seeds = [42, 43, 44]
     noise_levels = ["Worst", "Med", "Best"]
-    sample_size = "0000"
-
-
-    #noisy_val_acc =[]
-   # clean_val_acc = []
 
     best_config = find_best_lora_config(lora,  args.train_data_prefix+"Med.csv",
                                         args.val_data_prefix+"Med.csv",
@@ -64,11 +59,7 @@ def main():
                         "--lora-dropout", str(best_config["dropout"]),
                         "--train-data-path", args.train_data_prefix+noise+ ".csv",
                         "--val-data-path", args.val_data_prefix+noise+ ".csv",
-                        "--test-data-path", args.test_data_path
-
-                        #"--train-data-path", "../../data/samples4" + sample_size + "train" + noise + ".csv",
-                        #"--val-data-path", "../../data/samples1" + sample_size + "val" + noise + ".csv",
-                        #"--test-data-path", "../../data/samplesTest.csv"
+                        "--test-data-path", args.test_data_pat
                        ]
             with patch.object(sys, "argv", cli_args):
                 print(
@@ -82,10 +73,6 @@ def main():
                         "--train-data-path", args.train_data_prefix+noise+ ".csv",
                         "--val-data-path", args.val_data_prefix+noise+ ".csv",
                         "--test-data-path", args.test_data_path
-
-                        #"--train-data-path", "../../data/samples4" + sample_size + "train" + noise + ".csv",
-                        #"--val-data-path", "../../data/samples1" + sample_size + "val" + noise+ ".csv",
-                        #"--test-data-path", "../../data/samplesTest.csv"
                         ]
             with patch.object(sys, "argv", cli_args):
                 print(
@@ -98,24 +85,17 @@ def main():
             lora_test_acc.append( history_lora["test_accuracy"])
             bert_test_acc.append ( history_bert["test_accuracy"])
             bert_minus_lora.append (history_bert["test_accuracy"] - history_lora["test_accuracy"])
-            #noisy_val_acc.append (history_lora_noisy["val_accuracy"][-1])
-            #clean_val_acc.append(history_lora_clean["val_accuracy"][-1])
 
-        #mean and stddev between different seeds and for one noise level
         mean_lora_test_acc = mean(lora_test_acc)
         mean_bert_test_acc = mean(bert_test_acc)
         mean_bert_minus_lora= mean(bert_minus_lora)
-       # mean_noisy_val_acc = mean(noisy_val_acc)
-      #  mean_clean_val_acc = mean(clean_val_acc)
+
         standdev_l = stdev(lora_test_acc)
         standdev_b = stdev(bert_test_acc)
         standdev_bert_minus_lora=stdev(bert_minus_lora)
-       # standdev_nv = stdev(noisy_val_acc)
-      #  standdev_cv = stdev(clean_val_acc)
-
 
         with open(path, mode="a", newline="", encoding="utf-8") as f:
-            writer = csv.writer(f)#, fieldnames=fieldnames)
+            writer = csv.writer(f)
             writer.writerow([ noise, mean_bert_test_acc, standdev_b, mean_lora_test_acc, standdev_l,
                               mean_bert_minus_lora, standdev_bert_minus_lora
                               ])

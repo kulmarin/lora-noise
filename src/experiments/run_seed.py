@@ -50,7 +50,6 @@ def main():
             append_result_to_csv(csv_file, row)
 
     print(f"\nSaved all results to: {csv_file}")
-    #print(f"Final Multi-Seed Result: {np.mean(results):.4f} ± {np.std(results):.4f}")
     print(f"\nFinal Multi-Seed Result: {np.mean(results):.4f} ± {np.std(results):.4f}")
 
 

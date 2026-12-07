@@ -62,9 +62,9 @@ def main():
                         "--rank", str(best_config["rank"]),
                         "--lora-alpha", str(best_config["alpha"]),
                         "--lora-dropout", str(best_config["dropout"]),
-                        "--train-data-path", args.train_data_prefix+noise+ ".csv", #"../../data/samples4" + sample_size + "train" + noise + ".csv",
-                        "--val-data-path", args.val_data_prefix+noise+ ".csv", #"../../data/samples1" + sample_size + "val" + noise + ".csv",
-                        "--test-data-path", args.test_data_path #"../../data/samplesTest.csv"
+                        "--train-data-path", args.train_data_prefix+noise+ ".csv",
+                        "--val-data-path", args.val_data_prefix+noise+ ".csv",
+                        "--test-data-path", args.test_data_path
                        ]
             with patch.object(sys, "argv", cli_args):
                 print(
@@ -77,9 +77,9 @@ def main():
                         "--rank", str(best_config["rank"]),
                         "--lora-alpha", str(best_config["alpha"]),
                         "--lora-dropout", str(best_config["dropout"]),
-                        "--train-data-path", args.train_data_prefix+noise+ ".csv", #"../../data/samples4" + sample_size + "train" + noise + ".csv",
-                        "--val-data-path", args.val_data_prefix+noise+ ".csv", #"../../data/samples1" + sample_size + "val" + noise+ ".csv",
-                        "--test-data-path", args.test_data_path, #"../../data/samplesTest.csv",
+                        "--train-data-path", args.train_data_prefix+noise+ ".csv",
+                        "--val-data-path", args.val_data_prefix+noise+ ".csv",
+                        "--test-data-path", args.test_data_path,
                         "--target-label-col", "clean_label"
                         ]
             with patch.object(sys, "argv", cli_args):
@@ -116,7 +116,7 @@ def main():
 
 
         with open(path, mode="a", newline="", encoding="utf-8") as f:
-            writer = csv.writer(f)#, fieldnames=fieldnames)
+            writer = csv.writer(f)
             writer.writerow([ noise, mean_clean_test_acc,  standdev_ct,
                               mean_clean_minus_noisy_test, standdev_c_minus_n_test,
                               mean_clean_val_acc, standdev_cv ,

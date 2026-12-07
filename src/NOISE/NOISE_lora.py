@@ -16,11 +16,7 @@ from tqdm import tqdm
 from src.utils.seed import set_seed
 from src.utils.mydataloader import *
 
-
-# --------------------------------------------------------------------------- #
 # Model creation
-# --------------------------------------------------------------------------- #
-
 def create_lora_wrapped_base_model(
     base_model_name: str = "bert-base-uncased",
     num_labels: int = 4,
@@ -107,10 +103,6 @@ def train_any_model(
 
     global_step = 0
 
-    print(f"  Total training steps: {total_steps}")
-    print(f"  Warmup steps: {warmup_steps}")
-    print(f"  Training examples: {len(train_loader.dataset)}")
-
     for epoch in range(n_epochs):
         model.train()
         epoch_losses = []
@@ -158,9 +150,9 @@ def train_any_model(
         history["val_accuracy"].append(float(val_accuracy))
         history["learning_rates"].append(float(scheduler.get_last_lr()[0]))
 
-        print ("epoch validation accuracy: ",val_accuracy)
-        print("epoch validation loss: ", val_loss)
-        print("epoch training loss: ", train_loss)
+        #print ("epoch validation accuracy: ",val_accuracy)
+        #print("epoch validation loss: ", val_loss)
+        #print("epoch training loss: ", train_loss)
 
         #after the final epoch
 
@@ -179,7 +171,6 @@ def train_any_model(
     history["val_test_accuracy_difference"] = accuracy_difference
 
     print(f"Final validation accuracy: {final_val_accuracy:.4f}")
-    print(f"Final test loss: {test_loss:.4f}")
     print(f"Final test accuracy: {test_accuracy:.4f}")
     print(
         "Validation - test accuracy: "
@@ -281,15 +272,9 @@ def detect_device(requested: Optional[str] = None) -> str:
         return "mps"
     return "cpu"
 
-# --------------------------------------------------------------------------- #
+
 # Training
-# --------------------------------------------------------------------------- #
-
 def whole_training(args) -> Dict[str, Any]:
-    flag = False
-    if flag:
-        return pseudotraining()
-
     set_seed(args.seed)
 
     device = detect_device()
@@ -324,9 +309,8 @@ def whole_training(args) -> Dict[str, Any]:
 
     print(test_dataloader.dataset.__len__())
 
-    # ------------------------------------------------------------------ #
+
     # Create model
-    # ------------------------------------------------------------------ #
     print("\nStep 2: Creating LoRA model...")
 
     wrapped_model = create_lora_wrapped_base_model(
@@ -336,10 +320,7 @@ def whole_training(args) -> Dict[str, Any]:
         lora_alpha=args.lora_alpha,
         lora_dropout=args.lora_dropout,
     )
-
-    # ------------------------------------------------------------------ #
     # Step 3: Train
-    # ------------------------------------------------------------------ #
     print("\nStep 3: Training on noisy or clean labels: ",args.target_label_col)
 
     history = train_any_model(
@@ -356,21 +337,8 @@ def whole_training(args) -> Dict[str, Any]:
 
     return history
 
-def pseudotraining ():
-    history = {
-        "train_loss": [1,1,1,1,1],
-        "val_loss": [1,1,1,1,1],
-        "val_accuracy": [1,1,1,1,1],
-        "learning_rates": [1,1,1,1,1],
-        "test_loss" :1,
-        "test_accuracy": 1 ,
-        "val_test_accuracy_difference":0
-    }
-    return history
-
 
 def run_or_load_experiment() -> dict:
-        #config_dict: dict, train_function,
         args, parser = parse_args()
         args_dict = vars(args)
         cache_dir = "experiment_cache"

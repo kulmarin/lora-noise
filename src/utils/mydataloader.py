@@ -80,7 +80,6 @@ class NoiseDataset(Dataset):
             'attention_mask': encoding['attention_mask'].squeeze(0),
             'noisy_label': torch.tensor(noisy_label, dtype=torch.long),
             'clean_label': torch.tensor(clean_label, dtype=torch.long),
-            #'group': group,
             'text': text,
             'sample_id': idx
         }
@@ -97,4 +96,4 @@ def create_dataloader(file_path, tokenizer_path, batch_size, max_length=256, shu
         pin_memory=True
     )
     
-    return dataloader#, dataset
+    return dataloader
