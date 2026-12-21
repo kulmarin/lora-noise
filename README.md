@@ -37,8 +37,6 @@ lora-noise/
 │   │   ├── lora_noise_vs_clean.py  # Compares training on Noisy vs Clean labels
 │   │   ├── lora_parameters.py      # LoRA hyperparameter search
 │   │   └── results/               # CSV outputs of experiments
-│   ├── models/         # Model architectures and wrappers
-│   │   └── lora_wrapper.py        # Custom LoRA integration
 │   ├── utils/          # Utility functions
 │   │   ├── mydataloader.py        # Custom Dataset and DataLoader
 │   │   ├── importer.py            # Dynamic script importing
@@ -70,14 +68,14 @@ You can run individual training sessions using the scripts in `src/NOISE/`.
 
 **LoRA Training:**
 ```bash
-python src/NOISE/NOISE_lora.py
-python src/NOISE/NOISE_lora.py --train-data-path path/to/train.csv --val-data-path path/to/val.csv --test-data-path path/to/test.csv --rank 8 --lora-alpha 16
+python src/model/NOISE_lora.py
+python src/model/NOISE_lora.py --train-data-path path/to/train.csv --val-data-path path/to/val.csv --test-data-path path/to/test.csv --rank 8 --lora-alpha 16
 ```
 
 **Full BERT Tuning:**
 ```bash
-python src/NOISE/NOISE_bert.py
-python src/NOISE/NOISE_bert.py --train-data-path path/to/train.csv --val-data-path path/to/val.csv --test-data-path path/to/test.csv
+python src/model/NOISE_bert.py
+python src/model/NOISE_bert.py --train-data-path path/to/train.csv --val-data-path path/to/val.csv --test-data-path path/to/test.csv
 ```
 
 ### Running Experiments
@@ -108,9 +106,6 @@ The main entry point for LoRA experiments. It handles:
 
 ### `mydataloader.py`
 A data loader that uses `csv.Sniffer` to automatically detect delimiters and `pandas` for efficient CSV parsing. It provides a `NoiseDataset` that yields `input_ids`, `attention_mask`, `noisy_label`, and `clean_label`.
-
-### `lora_wrapper.py`
-Contains helper classes and functions to wrap base Transformers models with LoRA layers, specifically targeting `Query` and `Value` projections in the attention mechanism.
 
 ### `experiment_cache`
 Experiments automatically cache results in `src/experiments/experiment_cache` to avoid redundant computations when re-running benchmarks.

@@ -10,7 +10,7 @@ sys.path.insert(0, str(PROJECT_ROOT))
 
 def _import_bert():
     spec = importlib.util.spec_from_file_location(
-        "bert", str(PROJECT_ROOT / "NOISE" / "NOISE_bert.py"),
+        "bert", str(PROJECT_ROOT / "model" / "NOISE_bert.py"),
     )
     mod = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(mod)
@@ -20,7 +20,7 @@ def _import_bert():
 
 def _import_lora():
     spec = importlib.util.spec_from_file_location(
-        "lora", str(PROJECT_ROOT / "NOISE" / "NOISE_lora.py"),
+        "lora", str(PROJECT_ROOT / "model" / "NOISE_lora.py"),
     )
     mod = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(mod)

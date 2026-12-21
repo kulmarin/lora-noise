@@ -7,7 +7,7 @@ __pycache__/
 src/experiments/experiment_cache/
 src/experiments/results/
 
-# Downloaded datasets and generated CSV files
+# Largesized datasets
 src/data/*.pkl
 
 # Log files
