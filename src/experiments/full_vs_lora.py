@@ -59,7 +59,7 @@ def main():
                         "--lora-dropout", str(best_config["dropout"]),
                         "--train-data-path", args.train_data_prefix+noise+ ".csv",
                         "--val-data-path", args.val_data_prefix+noise+ ".csv",
-                        "--test-data-path", args.test_data_pat
+                        "--test-data-path", args.test_data_path
                        ]
             with patch.object(sys, "argv", cli_args):
                 print(
