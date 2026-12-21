@@ -1,0 +1,27 @@
+
+# Python cache files
+__pycache__/
+*.py[cod]
+
+# Experiment cache and generated results
+src/experiments/experiment_cache/
+src/experiments/results/
+
+# Downloaded datasets and generated CSV files
+src/data/*.pkl
+
+# Log files
+*.log
+
+# Jupyter notebook checkpoints
+.ipynb_checkpoints/
+
+# Virtual environments
+venv/
+.venv/
+
+# IDE settings
+.idea/
+
+# Downloaded experiment outputs
+outputs-from-server/
