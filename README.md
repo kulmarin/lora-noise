@@ -15,14 +15,14 @@ in the presence of **noisy labels**.
 - [Key Components](#key-components)
 
 ## Overview
-The goal of this study project is to evaluate whether LoRA provides better 
-generalization or noise resistance than traditional full parameter fine-tuning 
-when the training data contains incorrect labels (label noise). The project 
-includes tools for:
-- Creating noisy versions of datasets.
-- Fine-tuning models with LoRA or Full Tuning.
+The goal of this study project is to evaluate whether LoRA provides better noise resistance than traditional fine-tuning when the training data contains incorrect labels (label noise).
+The project includes tools for:
+- Loading datasets.
+- Fine-tuning model with LoRA or Full Tuning.
 - Benchmarking performance across different noise levels and seeds.
-- Automated hyperparameter search for LoRA configurations.
+- Searching for LoRA configurations.
+
+
 
 ## Project Structure
 ```text
