@@ -10,7 +10,7 @@ if str(PROJECT_ROOT) not in sys.path:
 
 from src.utils import importer
 from statistics import mean, stdev
-from lora_parameters import find_best_lora_config
+from src.experiments.lora_parameters import find_best_lora_config
 
 def main():
     args, parser = importer.parse_args_experiment()
@@ -27,8 +27,9 @@ def main():
                                         args.test_data_path)
     print("Best lora config is: ", best_config)
 
-    path = Path("results/lora_noise_vs_clean.csv")
-    path.parent.mkdir(parents=True, exist_ok=True)
+    RESULTS_DIR = PROJECT_ROOT / "results"
+    RESULTS_DIR.mkdir(parents=True, exist_ok=True)
+    path = RESULTS_DIR / "lora_noise_vs_clean.csv"
 
     with open(path, mode="w", newline="", encoding="utf-8") as f:
         writer = csv.writer(f)  # , fieldnames=fieldnames)

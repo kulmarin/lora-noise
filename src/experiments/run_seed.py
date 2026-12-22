@@ -6,7 +6,13 @@ import sys
 from unittest.mock import patch
 import numpy as np
 from src.utils import importer
+import sys
+from pathlib import Path
 
+PROJECT_ROOT = Path(__file__).resolve().parent.parent.parent
+
+if str(PROJECT_ROOT) not in sys.path:
+    sys.path.insert(0, str(PROJECT_ROOT))
 
 def append_result_to_csv(filepath: str, row_data: dict):
     """Appends a single experiment's result as a row in a CSV file."""
@@ -29,7 +35,13 @@ def append_result_to_csv(filepath: str, row_data: dict):
 def main():
     SEEDS = [ 42, 43, 44]
     results = []
-    csv_file = "results/multi_seed_lora_results.csv"
+
+    RESULTS_DIR = PROJECT_ROOT / "results"
+    RESULTS_DIR.mkdir(parents=True, exist_ok=True)
+
+    csv_file = RESULTS_DIR / "multi_seed_lora_results.csv"
+
+    #csv_file = "results/multi_seed_lora_results.csv"
     lora = importer._import_lora()
 
     for seed in SEEDS:

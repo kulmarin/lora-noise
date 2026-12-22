@@ -1,7 +1,6 @@
 #!/usr/bin/env python3
 
 from __future__ import annotations
-
 import argparse
 import math
 from typing import Any, Dict, List, Optional, Tuple
@@ -9,12 +8,17 @@ import matplotlib
 import json
 from pathlib import Path
 import hashlib
-
 matplotlib.use("Agg")
 import torch.nn as nn
 from tqdm import tqdm
 from src.utils.seed import set_seed
 from src.utils.mydataloader import *
+import sys
+
+PROJECT_ROOT = Path(__file__).resolve().parent.parent.parent
+
+if str(PROJECT_ROOT) not in sys.path:
+    sys.path.insert(0, str(PROJECT_ROOT))
 
 # Model creation
 def create_lora_wrapped_base_model(
@@ -222,7 +226,6 @@ def validate(
 
 def parse_args():# -> argparse.Namespace:#, argparse.ArgumentParser:
 
-
     parser = argparse.ArgumentParser(
         description="Fine-tune BERT with LoRA under noisy labels"
     )
@@ -232,10 +235,13 @@ def parse_args():# -> argparse.Namespace:#, argparse.ArgumentParser:
     parser.add_argument("--num-labels", type=int, default=4, help="Number of target classes.")
 
     # Data Paths & Labels
-    parser.add_argument("--train-data-path", type=str, default="../../data/samples40000trainMed.csv",
+    parser.add_argument("--train-data-path", type=str,
+                        default= str(PROJECT_ROOT /"data"/"samples40000trainMed.csv"),
                         help="Path to train CSV.")
-    parser.add_argument("--val-data-path", type=str, default="../../data/samples10000valMed.csv", help="Path to val CSV.")
-    parser.add_argument("--test-data-path", type=str, default="../../data/samplesTest.csv", help="Path to test CSV.")
+    parser.add_argument("--val-data-path", type=str,
+                        default=str(PROJECT_ROOT /"data"/"samples10000valMed.csv"),
+                        help="Path to val CSV.")
+    parser.add_argument("--test-data-path", type=str, default=str(PROJECT_ROOT /"data"/"samplesTest.csv"), help="Path to test CSV.")
     parser.add_argument("--target-label-col", type=str, default="noisy_label", choices=["noisy_label", "clean_label"],
                         help="Dataset column for training targets.")
 
@@ -339,42 +345,47 @@ def whole_training(args) -> Dict[str, Any]:
 
 
 def run_or_load_experiment() -> dict:
-        args, parser = parse_args()
-        args_dict = vars(args)
-        cache_dir = "experiment_cache"
+    args, parser = parse_args()
+    args_dict = vars(args)
+    print(args)
+    print(args_dict)
 
+    cache_dir = PROJECT_ROOT / "experiment_cache"
+    cache_dir.mkdir(parents=True, exist_ok=True)
 
-        Path(cache_dir).mkdir(parents=True, exist_ok=True)
+    print("Project root:", PROJECT_ROOT)
+    print("Cache directory:", cache_dir)
+    print("Cache directory exists:", cache_dir.exists())
 
-        # 1. Create a deterministic filename based on the configuration arguments
-        # Sorting keys ensures {"rank": 4, "alpha": 8} produces the same hash as {"alpha": 8, "rank": 4}
-        sorted_keys = sorted(args_dict.keys())
-        config_string = "_".join(f"{k}_{args_dict[k]}" for k in sorted_keys)
-        config_hash = hashlib.md5(config_string.encode()).hexdigest()[:10]
+    # 1.Create a deterministic filename based on the configuration arguments
+    # Sorting keys ensures {"rank": 4, "alpha": 8} produces the same hash as {"alpha": 8, "rank": 4}
+    sorted_keys = sorted(args_dict.keys())
+    config_string = "_".join(f"{k}_{args_dict[k]}" for k in sorted_keys)
+    config_hash = hashlib.md5(config_string.encode()).hexdigest()[:10]
 
-        # Human-readable prefix + hash for easy debugging in your file explorer
-        #r{args.get('rank', 4)}_a{args.get('alpha', 'none')}_d{args.get('dropout', 'none')}_seed{args.get('seed', 'none')}_{args.get('target_label_col', 'clean')}
-        filename = f"r{config_hash}.json"
-        filepath = Path(cache_dir) / filename
+    # Human-readable prefix + hash for easy debugging in your file explorer
+    # r{args.get('rank', 4)}_a{args.get('alpha', 'none')}_d{args.get('dropout', 'none')}_seed{args.get('seed', 'none')}_{args.get('target_label_col', 'clean')}
+    filename = f"r{config_hash}.json"
+    filepath = Path(cache_dir) / filename
 
-        # 2. Check Cache
-        if filepath.exists():
-            print(f"[Cache Hit] Loading cached results from: {filename}")
-            with open(filepath, "r", encoding="utf-8") as f:
-                saved_data = json.load(f)
-            return saved_data["history"]
+    # 2. Check Cache
+    if filepath.exists():
+        print(f"[Cache Hit] Loading cached results from: {filename}")
+        with open(filepath, "r", encoding="utf-8") as f:
+            saved_data = json.load(f)
+        return saved_data["history"]
 
-        # 3. Cache Miss: Run Training
-        print(f"[Cache Miss] Training new model for config: {args_dict}")
-        history = whole_training(args)
+    # 3. Cache Miss: Run Training
+    print(f"[Cache Miss] Training new model for config: {args_dict}")
+    history = whole_training(args)
 
-        # 4. Save both arguments and training history together
-        payload = {
-            "arguments": args_dict,
-            "history": history
-        }
-        with open(filepath, "w", encoding="utf-8") as f:
-            json.dump(payload, f, indent=4)
+    # 4. Save both arguments and training history together
+    payload = {
+        "arguments": args_dict,
+        "history": history
+    }
+    with open(filepath, "w", encoding="utf-8") as f:
+        json.dump(payload, f, indent=4)
 
-        print(f"Saved results to: {filepath}")
-        return history
+    print(f"Saved results to: {filepath}")
+    return history

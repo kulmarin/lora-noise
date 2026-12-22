@@ -1,27 +1,25 @@
-
-# Python cache files
+# Python cache
 __pycache__/
 *.py[cod]
 
-# Experiment cache and generated results
-src/experiments/experiment_cache/
-src/experiments/results/
+# Dataset files
+data/
 
-# Largesized datasets
-src/data/*.pkl
+# Experiment results
+results/
+
+# Experiment cache
+experiment_cache/
 
 # Log files
 *.log
 
-# Jupyter notebook checkpoints
-.ipynb_checkpoints/
-
-# Virtual environments
-venv/
-.venv/
-
 # IDE settings
 .idea/
 
-# Downloaded experiment outputs
-outputs-from-server/
+# Virtual environments
+.venv/
+venv/
+
+# Jupyter checkpoints
+.ipynb_checkpoints/

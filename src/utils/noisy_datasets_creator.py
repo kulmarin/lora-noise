@@ -14,3 +14,5 @@ df3[chosen_cols].to_csv(r'noise_middle.csv', header=None, index=None, sep=' ', m
 
 df2 = df.rename(columns={'human_worst_label': 'label', 'ground_truth': 'gt'})
 df2[chosen_cols].to_csv(r'noise_worst.csv', header=None, index=None, sep=' ', mode='a')
+
+
