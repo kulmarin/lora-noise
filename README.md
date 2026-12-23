@@ -27,22 +27,21 @@ The project includes tools for:
 ## Project Structure
 ```text
 lora-noise/
-├── data/               # Project-level data storage
+├── data/               # Input data for training and evaluating models
 ├── src/                # Source code
-│   ├── NOISE/          # Core training scripts
+│   ├── experiments/    # Experiment orchestration
+│   │   ├── full_vs_lora.py        # Compares Full Tuning vs Fine-tuning with LoRA
+│   │   ├── lora_noise_vs_clean.py  # Compares training on Noisy vs Clean labels
+│   │   ├── lora_parameters.py      # LoRA hyperparameters search
+│   │   ├── run_seed.py             # Runs experiments across multiple seeds
+│   ├── model/          # Core model training scripts
 │   │   ├── NOISE_lora.py   # LoRA training and evaluation
 │   │   └── NOISE_bert.py   # Full BERT fine-tuning
-│   ├── experiments/    # Experiment orchestration
-│   │   ├── full_vs_lora.py        # Compares Full Tuning vs LoRA
-│   │   ├── lora_noise_vs_clean.py  # Compares training on Noisy vs Clean labels
-│   │   ├── lora_parameters.py      # LoRA hyperparameter search
-│   │   └── results/               # CSV outputs of experiments
-│   ├── utils/          # Utility functions
-│   │   ├── mydataloader.py        # Custom Dataset and DataLoader
-│   │   ├── importer.py            # Dynamic script importing
-│   │   └── seed.py                # Reproducibility utilities
-│   └── data/           # Data generation scripts
-│       └── noisy_datasets_creator.py
+│   └── utils/          # Utility functions
+│       ├── mydataloader.py        # Custom Dataset and DataLoader
+│       ├── importer.py            # Dynamic script importing
+│       ├── noisy_datasets_creator.py # Noisy dataset generation
+│       └── seed.py                # Reproducibility utilities
 ├── requirements.txt    # Python dependencies
 └── README.md           # Project documentation
 ```
@@ -59,40 +58,40 @@ The project uses CSV files for training and evaluation. The expected columns are
 - `label`: The (potentially noisy) label.
 - `gt`: The ground truth (clean) label.
 
-You can generate noisy datasets using `src/data/noisy_datasets_creator.py`.
+You can generate noisy datasets using `src/utils/noisy_datasets_creator.py`.
 
 ## Usage
-
+All the commands should be executed from the project root.
 ### Single Training Runs
-You can run individual training sessions using the scripts in `src/NOISE/`.
+You can run individual training sessions using the scripts in `src/model/`.
 
 **LoRA Training:**
 ```bash
-python src/model/NOISE_lora.py
-python src/model/NOISE_lora.py --train-data-path path/to/train.csv --val-data-path path/to/val.csv --test-data-path path/to/test.csv --rank 8 --lora-alpha 16
+python -m src.model.NOISE_lora
+python -m src.model.NOISE_lora --train-data-path path/to/train.csv --val-data-path path/to/val.csv --test-data-path path/to/test.csv --rank 8 --lora-alpha 16
 ```
 
 **Full BERT Tuning:**
 ```bash
-python src/model/NOISE_bert.py
-python src/model/NOISE_bert.py --train-data-path path/to/train.csv --val-data-path path/to/val.csv --test-data-path path/to/test.csv
+python -m src.model.NOISE_bert
+python -m src.model.NOISE_bert --train-data-path path/to/train.csv --val-data-path path/to/val.csv --test-data-path path/to/test.csv
 ```
 
 ### Running Experiments
-The scripts in `src/experiments/` automate multiple runs across different seeds and noise levels.
+The scripts in `src/experiments/` automate multiple runs across different seeds and noise levels. All experiments should be executed from the project root.
 
 **Compare Full vs LoRA:**
 ```bash
-python src/experiments/full_vs_lora.py
-#to run with small files
-python src/experiments/full_vs_lora.py  --train-data-prefix ../../data/samples400train --val-data-prefix ../../data/samples100val --test-data-path ../../data/samplesTest76.csv
+python -m src.experiments.full_vs_lora
+#to run with small files when called from project root
+python -m src.experiments.full_vs_lora  --train-data-prefix ./data/samples400train --val-data-prefix ./data/samples100val --test-data-path ./data/samplesTest76.csv
 ```
 
 **Evaluate Noise Impact on LoRA:**
 ```bash
-python src/experiments/lora_noise_vs_clean.py
+python -m src.experiments.lora_noise_vs_clean
 #to run with small files
-python src/experiments/lora_noise_vs_clean.py --train-data-prefix ../../data/samples400train --val-data-prefix ../../data/samples100val --test-data-path ../../data/samplesTest76.csv
+python -m src.experiments.lora_noise_vs_clean --train-data-prefix ./data/samples400train --val-data-prefix ./data/samples100val --test-data-path ./data/samplesTest76.csv
 ```
 *Note: These scripts use `src/utils/importer.py` to dynamically load the core training logic.*
 
@@ -108,4 +107,4 @@ The main entry point for LoRA experiments. It handles:
 A data loader that uses `csv.Sniffer` to automatically detect delimiters and `pandas` for efficient CSV parsing. It provides a `NoiseDataset` that yields `input_ids`, `attention_mask`, `noisy_label`, and `clean_label`.
 
 ### `experiment_cache`
-Experiments automatically cache results in `src/experiments/experiment_cache` to avoid redundant computations when re-running benchmarks.
+Experiments automatically cache results in the `experiment_cache/` directory in the project root to avoid redundant computations when re-running benchmarks.
