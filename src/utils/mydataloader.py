@@ -28,8 +28,6 @@ class NoiseDataset(Dataset):
             else: # "\t" in sample:
                 delimiter = "\t"
 
-        print(f"[{file_path}] Detected delimiter: {repr(delimiter)}")
-
         try:
             self.df = pd.read_csv(file_path,  sep=delimiter,  # Explicitly match your file's space delimiter
             quotechar='"',  # Protect spaces inside quotes

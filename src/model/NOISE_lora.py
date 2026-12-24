@@ -54,13 +54,7 @@ def create_lora_wrapped_base_model(
     )
 
     model = get_peft_model(base_model, lora_config)
-
-    # Report parameter counts
-    trainable = sum(p.numel() for p in model.parameters() if p.requires_grad)
-    total = sum(p.numel() for p in model.parameters())
-    print(f"  LoRA rank={rank}, alpha={lora_alpha}")
-    print(f"  Trainable params: {trainable:,} / {total:,} ({100*trainable/total:.2f}%)")
-
+    print(f"Created LoRA model with rank={rank}, alpha={lora_alpha}")
     return model
 
 
@@ -154,12 +148,6 @@ def train_any_model(
         history["val_accuracy"].append(float(val_accuracy))
         history["learning_rates"].append(float(scheduler.get_last_lr()[0]))
 
-        #print ("epoch validation accuracy: ",val_accuracy)
-        #print("epoch validation loss: ", val_loss)
-        #print("epoch training loss: ", train_loss)
-
-        #after the final epoch
-
     test_loss, test_accuracy = validate(
         peft_model=model,
         val_data_loader=test_loader,
@@ -176,10 +164,6 @@ def train_any_model(
 
     print(f"Final validation accuracy: {final_val_accuracy:.4f}")
     print(f"Final test accuracy: {test_accuracy:.4f}")
-    print(
-        "Validation - test accuracy: "
-        f"{accuracy_difference:.4f}"
-    )
 
     return history
 
@@ -294,7 +278,6 @@ def whole_training(args) -> Dict[str, Any]:
         max_length=args.max_length,
         shuffle=True
     )
-    print(train_dataloader.dataset.__len__())
 
     val_dataloader = create_dataloader(
         file_path=args.val_data_path,
@@ -303,7 +286,6 @@ def whole_training(args) -> Dict[str, Any]:
         max_length=args.max_length,
         shuffle=False
     )
-    print(val_dataloader.dataset.__len__())
 
     test_dataloader = create_dataloader(
         file_path=args.test_data_path,
@@ -312,9 +294,6 @@ def whole_training(args) -> Dict[str, Any]:
         max_length=args.max_length,
         shuffle=False
     )
-
-    print(test_dataloader.dataset.__len__())
-
 
     # Create model
     print("\nStep 2: Creating LoRA model...")
@@ -347,15 +326,13 @@ def whole_training(args) -> Dict[str, Any]:
 def run_or_load_experiment() -> dict:
     args, parser = parse_args()
     args_dict = vars(args)
-    print(args)
-    print(args_dict)
 
     cache_dir = PROJECT_ROOT / "experiment_cache"
     cache_dir.mkdir(parents=True, exist_ok=True)
 
-    print("Project root:", PROJECT_ROOT)
-    print("Cache directory:", cache_dir)
-    print("Cache directory exists:", cache_dir.exists())
+    #print("Project root:", PROJECT_ROOT)
+    #print("Cache directory:", cache_dir)
+    #print("Cache directory exists:", cache_dir.exists())
 
     # 1.Create a deterministic filename based on the configuration arguments
     # Sorting keys ensures {"rank": 4, "alpha": 8} produces the same hash as {"alpha": 8, "rank": 4}
@@ -363,7 +340,7 @@ def run_or_load_experiment() -> dict:
     config_string = "_".join(f"{k}_{args_dict[k]}" for k in sorted_keys)
     config_hash = hashlib.md5(config_string.encode()).hexdigest()[:10]
 
-    # Human-readable prefix + hash for easy debugging in your file explorer
+    # Human-readable prefix + hash for easy debugging
     # r{args.get('rank', 4)}_a{args.get('alpha', 'none')}_d{args.get('dropout', 'none')}_seed{args.get('seed', 'none')}_{args.get('target_label_col', 'clean')}
     filename = f"r{config_hash}.json"
     filepath = Path(cache_dir) / filename

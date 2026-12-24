@@ -40,7 +40,6 @@ def whole_training() -> None:
         max_length=args.max_length,
         shuffle=True
     )
-    print(train_dataloader.dataset.__len__())
 
     val_dataloader = lora.create_dataloader(
         file_path=args.val_data_path,
@@ -49,8 +48,6 @@ def whole_training() -> None:
         max_length=args.max_length,
         shuffle=False
     )
-    print(val_dataloader.dataset.__len__())
-
     test_dataloader = lora.create_dataloader(
         file_path=args.test_data_path,
         tokenizer_path="bert-base-uncased",
@@ -59,23 +56,20 @@ def whole_training() -> None:
         shuffle=False
     )
 
-    print(test_dataloader.dataset.__len__())
-
     # Create base-model
     model = build_full_base_model(args.model_name, args.num_labels)
 
     # Run full-tuning
-    history= lora.train_any_model(
-    model=model,
-    train_loader=train_dataloader,
-    val_loader=val_dataloader,
-    test_loader=test_dataloader,
-    noisy_or_clean_label=args.target_label_col,
-    device=device,
-    n_epochs=args.epochs,
-    learning_rate=args.learning_rate,
-    max_grad_norm=args.max_grad_norm
+    history = lora.train_any_model(
+        model=model,
+        train_loader=train_dataloader,
+        val_loader=val_dataloader,
+        test_loader=test_dataloader,
+        noisy_or_clean_label=args.target_label_col,
+        device=device,
+        n_epochs=args.epochs,
+        learning_rate=args.learning_rate,
+        max_grad_norm=args.max_grad_norm
     )
 
     return history
-

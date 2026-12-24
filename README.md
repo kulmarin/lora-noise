@@ -59,6 +59,7 @@ The project uses CSV files for training and evaluation. The expected columns are
 - `gt`: The ground truth (clean) label.
 
 You can generate noisy datasets using `src/utils/noisy_datasets_creator.py`.
+Before, you need to extract the data by unpacking `data/NoisyAG-News.zip`.
 
 ## Usage
 All the commands should be executed from the project root.

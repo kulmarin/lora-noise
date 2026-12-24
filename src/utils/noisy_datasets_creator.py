@@ -1,8 +1,6 @@
 import pandas as pd
 
 df = pd.read_pickle('../../data/NoisyAG-News.pkl')
-print(len(df), 'rows')
-print(df.columns.tolist())
 
 chosen_cols = [ 'label', 'gt',  'text' ]
 df1 = df.rename(columns={'human_best_label': 'label', 'ground_truth': 'gt'})

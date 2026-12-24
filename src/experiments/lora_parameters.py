@@ -34,10 +34,6 @@ def find_best_lora_config(lora, train_path, val_path, test_path ) -> dict[str, i
                         "--test-data-path", test_path
                         ]
             with patch.object(sys, "argv", cli_args):
-                print(
-                    f"\n--- Rank={rank}, Alpha={alpha}, "
-                    f"Dropout={dropout} ---"
-                )
                 history = lora.run_or_load_experiment()
 
                 val_acc = history["val_accuracy"][-1]

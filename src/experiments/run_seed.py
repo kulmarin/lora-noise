@@ -1,8 +1,6 @@
 # run_seeds.py
 import csv
 import os
-from pathlib import Path
-import sys
 from unittest.mock import patch
 import numpy as np
 from src.utils import importer
